@@ -1,0 +1,5 @@
+{
+  "buildCommand": "mkdir -p public/src && cp src/subscriptions.js public/src/subscriptions.js",
+  "outputDirectory": "public",
+  "framework": null
+}

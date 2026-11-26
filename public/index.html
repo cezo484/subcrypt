@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubCrypt: A Graveyard for Subscriptions</title>
+<meta name="description" content="Track recurring subscriptions, find the ones you pay for but never use, and bury the ones you cancel.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="fog fog-a"></div>
+<div class="fog fog-b"></div>
+
+<header class="site-header">
+  <div class="moon" aria-hidden="true"></div>
+  <div class="header-text">
+    <h1>SubCrypt</h1>
+    <p class="tagline">A graveyard for subscriptions. See what you pay for, find the zombies, bury the dead weight.</p>
+  </div>
+  <nav class="header-actions" aria-label="Data actions">
+    <button id="demoBtn" type="button">Load demo data</button>
+    <button id="exportBtn" type="button">Export</button>
+    <button id="importBtn" type="button">Import</button>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <button id="clearBtn" type="button" class="danger">Clear all</button>
+  </nav>
+</header>
+
+<main>
+  <section class="dashboard" aria-label="Overview">
+    <div class="stat">
+      <h2>Monthly burn</h2>
+      <p class="stat-value" id="statMonthly">-</p>
+      <p class="stat-note" id="statMonthlyNote"></p>
+    </div>
+    <div class="stat">
+      <h2>Yearly projection</h2>
+      <p class="stat-value" id="statYearly">-</p>
+      <p class="stat-note">if nothing changes</p>
+    </div>
+    <div class="stat zombie-stat">
+      <h2>Zombies</h2>
+      <p class="stat-value" id="statZombies">-</p>
+      <p class="stat-note" id="statZombieDrain"></p>
+    </div>
+    <div class="stat saved-stat">
+      <h2>Money saved</h2>
+      <p class="stat-value" id="statSaved">-</p>
+      <p class="stat-note">every month, from buried subscriptions</p>
+    </div>
+  </section>
+
+  <section class="panels">
+    <div class="panel">
+      <h2>Spend by category</h2>
+      <div id="chart" class="chart"></div>
+    </div>
+    <div class="panel">
+      <h2>Renewing in the next 30 days</h2>
+      <ul id="renewals" class="renewals"></ul>
+    </div>
+  </section>
+
+  <section class="list-section">
+    <div class="list-toolbar">
+      <div class="views" role="tablist" aria-label="Views">
+        <button type="button" class="view-btn active" data-view="all" role="tab" aria-selected="true">All</button>
+        <button type="button" class="view-btn" data-view="active" role="tab" aria-selected="false">Active</button>
+        <button type="button" class="view-btn" data-view="zombies" role="tab" aria-selected="false">Zombies</button>
+        <button type="button" class="view-btn" data-view="graveyard" role="tab" aria-selected="false">Graveyard</button>
+      </div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search by name" aria-label="Search by name">
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort subscriptions">
+          <option value="cost">Sort: highest cost</option>
+          <option value="renewal">Sort: nearest renewal</option>
+          <option value="name">Sort: name</option>
+        </select>
+        <button id="addBtn" type="button" class="primary">Add subscription</button>
+      </div>
+    </div>
+    <p id="listSummary" class="list-summary"></p>
+    <div id="list" class="cards"></div>
+    <div id="emptyState" class="empty-state" hidden>
+      <p class="empty-title">Nothing here yet.</p>
+      <p>Add your first subscription, or load the demo data to see how SubCrypt works.</p>
+      <button id="emptyDemoBtn" type="button">Load demo data</button>
+    </div>
+  </section>
+</main>
+
+<div id="formOverlay" class="overlay" hidden>
+  <form id="subForm" class="dialog" novalidate>
+    <h2 id="formTitle">Add subscription</h2>
+    <p id="formError" class="form-error" role="alert" hidden></p>
+    <label>
+      Name
+      <input id="fieldName" name="name" type="text" required maxlength="80" placeholder="StreamFlix">
+    </label>
+    <div class="form-row">
+      <label>
+        Cost
+        <input id="fieldCost" name="cost" type="number" required min="0.01" step="0.01" placeholder="12.99">
+      </label>
+      <label>
+        Currency
+        <select id="fieldCurrency" name="currency">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="TRY">TRY (₺)</option>
+        </select>
+      </label>
+      <label>
+        Billing cycle
+        <select id="fieldCycle" name="cycle">
+          <option value="weekly">Weekly</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>
+        Next renewal
+        <input id="fieldRenewal" name="nextRenewal" type="date" required>
+      </label>
+      <label>
+        Last used
+        <input id="fieldLastUsed" name="lastUsed" type="date">
+      </label>
+      <label>
+        Category
+        <input id="fieldCategory" name="category" type="text" list="categoryList" maxlength="30" placeholder="Streaming">
+        <datalist id="categoryList"></datalist>
+      </label>
+    </div>
+    <label>
+      Notes
+      <input id="fieldNotes" name="notes" type="text" maxlength="140" placeholder="Family plan, shared with two people">
+    </label>
+    <div class="dialog-actions">
+      <button type="button" id="formCancel">Cancel</button>
+      <button type="submit" class="primary">Save subscription</button>
+    </div>
+  </form>
+</div>
+
+<div id="buryOverlay" class="overlay" hidden>
+  <form id="buryForm" class="dialog tombstone-dialog" novalidate>
+    <h2>Bury this subscription</h2>
+    <p id="buryName" class="bury-name"></p>
+    <p class="bury-note">It moves to the graveyard and stops counting toward your monthly burn. You can resurrect it later.</p>
+    <label>
+      Epitaph
+      <textarea id="fieldEpitaph" name="epitaph" rows="3" maxlength="200"></textarea>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" id="buryCancel">Keep it alive</button>
+      <button type="submit" class="primary">Bury it</button>
+    </div>
+  </form>
+</div>
+
+<div id="resurrectOverlay" class="overlay" hidden>
+  <form id="resurrectForm" class="dialog" novalidate>
+    <h2>Resurrect this subscription</h2>
+    <p id="resurrectName" class="bury-name"></p>
+    <p class="bury-note">It returns to the active list. Pick its next renewal date.</p>
+    <p id="resurrectError" class="form-error" role="alert" hidden></p>
+    <label>
+      Next renewal
+      <input id="fieldResurrectRenewal" name="nextRenewal" type="date" required>
+    </label>
+    <div class="dialog-actions">
+      <button type="button" id="resurrectCancel">Leave it buried</button>
+      <button type="submit" class="primary">Resurrect</button>
+    </div>
+  </form>
+</div>
+
+<p id="toast" class="toast" role="status" hidden></p>
+
+<footer class="site-footer">
+  <p>SubCrypt keeps your data in your own browser. Nothing leaves this page. Built with Kiro for Kiroween 2026.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"author":"cezo484","description":"SubCrypt: a subscription graveyard. Track recurring subscriptions, find the ones you pay for but never use, and bury the ones you cancel.","license":"MIT","name":"subcrypt","private":true,"scripts":{"start":"node server.js","test":"node --test"},"type":"module","version":"1.0.0"}

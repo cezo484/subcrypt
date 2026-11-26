@@ -1,0 +1,1 @@
+{"action":{"command":"npm test","type":"command"},"description":"Run the test suite after a source file is saved, so a broken change is caught right away.","match":["src/**/*.js","test/**/*.js"],"name":"run-tests-after-edit","trigger":"onFileSave"}
