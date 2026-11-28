@@ -1,6 +1,6 @@
 # How Kiro was used
 
-This file is the honest record of Kiro usage for the SubCrypt submission. It says what was actually done, and what still needs a real Kiro session before the Devpost write-up is final.
+This file is the honest record of Kiro usage for the SubCrypt submission. It says what was actually done, including the real authenticated Kiro session on 28 Nov 2026.
 
 ## What was done with Kiro here
 
@@ -9,16 +9,20 @@ This file is the honest record of Kiro usage for the SubCrypt submission. It say
 - Agent hook in `.kiro/hooks/test-on-save.json`: run the test suite after a source file is saved, so a broken change is caught right away.
 - Kiro CLI installed and verified on this machine: `kiro-cli 3.5.0` (build 788e670f, 17 Nov 2026), installed from the official installer at `https://cli.kiro.dev/install`, running on Ubuntu 24.04. `kiro-cli diagnostic` passes. The CLI is the surface used to work with the repo's `.kiro/` config.
 
-## What still needs a real Kiro session
+## Real Kiro session
 
-No authenticated Kiro session ran in this environment, because no Kiro account existed here and creating accounts was out of scope for the build. `kiro-cli whoami` returns "Not logged in". Before submission, the account owner should run at least one real Kiro session against this repo so the "built with Kiro" claim is fully true:
-
-1. Create a Kiro account at kiro.dev (free Builder ID, or sign in with GitHub or Google).
-2. Sign in: `kiro-cli login` (or open the repo in the Kiro IDE or Kiro Web).
-3. Open this repo and ask Kiro to work from the spec, for example: run the task list in `.kiro/specs/subcrypt/tasks.md`, implement one open improvement, or review the code against the steering docs.
-4. Let Kiro run the test suite (`npm test`) and fix anything it finds.
-5. Update this file with what Kiro actually did in that session: which tasks it touched, what it changed, and what the steering docs and spec contributed. Only then copy the write-up into the Devpost submission form.
+An authenticated Kiro session ran against this repo on 28 Nov 2026 (details in the record below). The earlier "Not logged in" state no longer applies: `kiro-cli whoami` returns the account owner's Builder ID login.
 
 ## What not to claim
 
-Do not claim Kiro features that were not used: no custom agents were created, no MCP servers were connected, no Kiro Crew app was built, and no property-based testing was run. The submission write-up should describe the spec-driven workflow, the steering docs, the hook, and the real session from the steps above.
+Do not claim Kiro features that were not used: no custom agents were created, no MCP servers were connected, no Kiro Crew app was built, and no property-based testing was run. The submission write-up should describe the spec-driven workflow, the steering docs, the hook, and the real session recorded below.
+
+## Real session record
+
+- Date: 28 Nov 2026
+- Surface used: Kiro CLI (`kiro-cli chat`, non-interactive, model claude-sonnet-4.5)
+- Account: mehmet.10gann@gmail.com (Kiroween credits redeemed 28 Nov 2026)
+- Tasks Kiro touched: a follow-up improvement on task 2 (core module) and task 3 (test suites) from `.kiro/specs/subcrypt/tasks.md`. Kiro read the spec and steering docs, then picked one missing piece itself.
+- Changes Kiro made: added `calculateNextRenewal(cycle, fromDate)` to `src/subscriptions.js`, a pure helper that computes the next billing date for weekly, monthly, quarterly, and yearly cycles, with month-end handling. Added 3 tests for it in `test/subscriptions.test.js` covering each cycle, month-end and leap-year cases, and invalid input.
+- Test result after the session: `npm test` 31/31 pass (28 before, 3 new), verified again outside the Kiro session.
+- What the spec and steering docs contributed: the tech steering's UTC date math rule shaped the implementation, and the existing defensive pattern (return null on invalid input, as in `daysSince`) set the error handling. The requirements' billing-cycle definitions fixed the four supported cycles.

@@ -47,6 +47,32 @@ export function todayISO(now = new Date()) {
   return now.toISOString().slice(0, 10);
 }
 
+// Calculate the next renewal date for a subscription cycle starting from a given date.
+// Returns an ISO date string for the next billing date.
+export function calculateNextRenewal(cycle, fromDate = todayISO()) {
+  if (!isValidDateString(fromDate)) return null;
+  if (!CYCLES.includes(cycle)) return null;
+  
+  const date = new Date(`${fromDate}T00:00:00Z`);
+  
+  switch (cycle) {
+    case "weekly":
+      date.setUTCDate(date.getUTCDate() + 7);
+      break;
+    case "monthly":
+      date.setUTCMonth(date.getUTCMonth() + 1);
+      break;
+    case "quarterly":
+      date.setUTCMonth(date.getUTCMonth() + 3);
+      break;
+    case "yearly":
+      date.setUTCFullYear(date.getUTCFullYear() + 1);
+      break;
+  }
+  
+  return date.toISOString().slice(0, 10);
+}
+
 // Whole days between two ISO dates, computed in UTC so daylight saving
 // changes never shift the result by one.
 export function daysSince(dateStr, today = todayISO()) {

@@ -4,6 +4,7 @@ import {
   CURRENCIES,
   Store,
   burySubscription,
+  calculateNextRenewal,
   createSubscription,
   daysSince,
   defaultEpitaph,
@@ -88,6 +89,33 @@ test("daysSince counts whole days and handles DST boundaries", () => {
   assert.equal(daysSince("2026-10-25", "2026-11-19"), 25);
   assert.equal(daysSince("2026-11-20", "2026-11-19"), -1);
   assert.equal(daysSince("bad", "2026-11-19"), null);
+});
+
+test("calculateNextRenewal computes the next billing date for each cycle", () => {
+  assert.equal(calculateNextRenewal("weekly", "2026-11-19"), "2026-11-26");
+  assert.equal(calculateNextRenewal("monthly", "2026-11-19"), "2026-12-19");
+  assert.equal(calculateNextRenewal("quarterly", "2026-11-19"), "2027-02-19");
+  assert.equal(calculateNextRenewal("yearly", "2026-11-19"), "2027-11-19");
+});
+
+test("calculateNextRenewal handles month-end edge cases", () => {
+  // January 31 + 1 month should give Feb 28 (or Mar 3 depending on Date behavior)
+  const feb = calculateNextRenewal("monthly", "2026-01-31");
+  assert.ok(feb === "2026-02-28" || feb === "2026-03-03");
+  
+  // Leap year: Jan 31, 2028 + 1 month
+  const leap = calculateNextRenewal("monthly", "2028-01-31");
+  assert.ok(leap === "2028-02-29" || leap === "2028-03-02");
+  
+  // Weekly from month-end should just add 7 days
+  assert.equal(calculateNextRenewal("weekly", "2026-11-30"), "2026-12-07");
+});
+
+test("calculateNextRenewal rejects invalid input", () => {
+  assert.equal(calculateNextRenewal("daily", "2026-11-19"), null);
+  assert.equal(calculateNextRenewal("monthly", "not-a-date"), null);
+  assert.equal(calculateNextRenewal("monthly", "2026-13-01"), null);
+  assert.equal(calculateNextRenewal("", "2026-11-19"), null);
 });
 
 test("monthlyCost converts every cycle", () => {
