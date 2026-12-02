@@ -36,7 +36,7 @@ PORT=8080 node server.js
 npm test
 ```
 
-28 tests cover money conversion for every billing cycle, zombie detection including the 60 day boundary, bury and resurrect, totals per currency, spend by category, renewal ordering, validation, and import/export round trips.
+31 tests cover money conversion for every billing cycle, zombie detection including the 60 day boundary, bury and resurrect, totals per currency, spend by category, renewal ordering, next-renewal date calculation, validation, and import/export round trips.
 
 ## Project layout
 
@@ -51,7 +51,7 @@ docs/               KIRO-USAGE.md, CREDITS.md
 
 ## How it was built
 
-Spec-driven development with Kiro. The spec lives in `.kiro/specs/subcrypt/`: requirements first, then design, then a task list. Steering docs in `.kiro/steering/` set the product, tech, and structure rules. `.kiro/hooks/test-on-save.json` wires the test suite to run after edits. See `docs/KIRO-USAGE.md` for the full write-up, including what still needs a real Kiro session before submission.
+Spec-driven development with Kiro. The spec lives in `.kiro/specs/subcrypt/`: requirements first, then design, then a task list. Steering docs in `.kiro/steering/` set the product, tech, and structure rules. `.kiro/hooks/test-on-save.json` wires the test suite to run after edits. See `docs/KIRO-USAGE.md` for the full write-up, including the real authenticated Kiro session record from 28 Nov 2026.
 
 ## Known limitations
 
